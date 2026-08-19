@@ -74,6 +74,12 @@ try {
             </div>
         </div>
     </div>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="mb-0">Resumen de Operaciones</h3>
+    <a href="nueva_orden.php" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Nueva Orden de Trabajo
+    </a>
+</div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
