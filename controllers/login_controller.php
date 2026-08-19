@@ -7,7 +7,7 @@ require_once '../config/conexion.php';
 
 // Verificar que los datos lleguen por el método POST
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $email = trim($_POST['email']);
+    $email = strtolower(trim($_POST['email']));
     $password_ingresada = $_POST['password'];
 
     try {
@@ -17,6 +17,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $stmt->execute();
         
         $usuario = $stmt->fetch();
+        
+        
 
         // Validamos si el usuario existe y si la contraseña es correcta
         // Nota: En un sistema real debes usar password_verify(), aquí simulamos texto plano para iniciar
