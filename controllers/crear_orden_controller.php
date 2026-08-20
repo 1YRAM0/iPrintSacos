@@ -22,7 +22,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Para empezar el flujo que diseñamos, mandaremos el pedido directo a "En Bodega" 
     // para que aparezca inmediatamente en la tabla de los operarios.
-    $estado_pedido = 'En Bodega'; 
+    
+    // El pedido nace en pausa, esperando confirmación de pago (50% o 100%)
+$estado_pedido = 'Pendiente de Autorizacion';
 
     try {
         $sql = "INSERT INTO ordenes_trabajo 
