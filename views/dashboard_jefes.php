@@ -9,6 +9,9 @@ if (!isset($_SESSION['usuario_id']) || $_SESSION['rol_id'] != 1) {
 
 require_once '../config/conexion.php';
 
+require_once '../includes/header.php';
+
+
 try {
     // Consulta ÚNICA MAESTRA: Traemos todos los pedidos una sola vez para optimizar la velocidad
     $sql_todos = "SELECT ot.id, c.nombre_razon_social AS cliente, cy.nombre_diseno, ot.cantidad_solicitada, ot.fecha_creacion, ot.estado_pedido 
@@ -52,15 +55,7 @@ try {
 </head>
 <body class="bg-light">
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
-        <div class="container-fluid">
-            <span class="navbar-brand mb-0 h1"><i class="bi bi-speedometer2"></i> Panel Comercial (Jefatura)</span>
-            <div class="d-flex">
-                <span class="navbar-text me-3 text-white">Jefe: <?php echo htmlspecialchars($_SESSION['nombre']); ?></span>
-                <a href="../controllers/logout.php" class="btn btn-outline-light btn-sm">Salir</a>
-            </div>
-        </div>
-    </nav>
+    
 
     <div class="container px-4">
         
@@ -226,7 +221,12 @@ try {
         echo '</tbody></table>';
     }
     ?>
-
+    <?php
+    // 4. Cargar el Pie de Página y los Scripts
+    require_once '../includes/footer.php';
+    ?>
+    
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>

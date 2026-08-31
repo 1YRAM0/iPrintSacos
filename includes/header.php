@@ -47,8 +47,11 @@ if (session_status() === PHP_SESSION_NONE) {
                     
                     <?php elseif (isset($_SESSION['rol_id']) && $_SESSION['rol_id'] == 2): ?>
                         <!-- ENLACES PARA OPERARIOS -->
-                        <li class="nav-item">
+                         <li class="nav-item">
                             <a class="nav-link" href="../views/tabla_trabajos.php">Cola de Producción</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="../views/historial_operario.php">Historial de producción</a>
                         </li>
                     <?php endif; ?>
                     

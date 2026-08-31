@@ -46,15 +46,7 @@ try {
 </head>
 <body class="bg-light">
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
-        <div class="container-fluid">
-            <span class="navbar-brand mb-0 h1"><i class="bi bi-printer"></i> Área de Producción</span>
-            <div class="d-flex">
-                <span class="navbar-text me-3 text-white">Operario: <?php echo htmlspecialchars($_SESSION['nombre']); ?></span>
-                <a href="../controllers/logout.php" class="btn btn-outline-light btn-sm">Salir</a>
-            </div>
-        </div>
-    </nav>
+    
 
     <div class="container-fluid px-4 mb-5">
         
@@ -188,7 +180,11 @@ try {
         </div>
 
     </div>
-
+    <?php
+    // 4. Cargar el Pie de Página y los Scripts
+    require_once '../includes/footer.php';
+    ?>
+    
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

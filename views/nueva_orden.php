@@ -85,7 +85,7 @@ try {
                         </div>
                         <div class="col-md-3">
                             <label class="form-label fw-bold">Caras a Imprimir</label>
-                            <select name="caras_impresion" class="form-select" required>
+                            <select name="caras_impresion" id="caras_impresion_select" class="form-select" required>
                                 <option value="Solo Frente">Solo Frente</option>
                                 <option value="Frente y Reverso">Frente y Reverso</option>
                             </select>
@@ -96,6 +96,27 @@ try {
                         <label class="form-label fw-bold">Observaciones para el taller</label>
                         <textarea name="observaciones" class="form-control" rows="2" placeholder="Instrucciones especiales para los operarios..."></textarea>
                     </div>
+                    <!-- Sección de Configuración de Tintas -->
+                    <div class="card mb-4 shadow-sm">
+                        <div class="card-header bg-secondary text-white">
+                            <i class="bi bi-palette"></i> Configuración de Colores
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="cant_colores_frontales" class="form-label">Colores Frontales</label>
+                                    <input type="number" class="form-control" id="cant_colores_frontales" name="cant_colores_frontales" min="1" max="5" required placeholder="Ej: 3">
+                                    <div class="form-text">Máximo 5 colores por cara.</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="cant_colores_reverso" class="form-label">Colores Reverso</label>
+                                    <input type="number" class="form-control" id="cant_colores_reverso" name="cant_colores_reverso" min="0" max="5" value="0" required>
+                                    <div class="form-text">Dejar en 0 si es solo frontal.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
 
                     <!-- Campos Comerciales Ocultos (Para la futura venta del software) -->
                     <input type="hidden" name="precio_unitario" value="0.00">
@@ -111,6 +132,36 @@ try {
             </div>
         </div>
     </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const selectCaras = document.getElementById('caras_impresion_select');
+            const inputReverso = document.getElementById('cant_colores_reverso');
+
+            function actualizarEstadoReverso() {
+                if (selectCaras.value === 'Solo Frente') {
+                    inputReverso.value = 0; 
+                    inputReverso.setAttribute('readonly', true); 
+                    inputReverso.classList.add('bg-secondary', 'bg-opacity-10'); // Sombreado Bootstrap 5
+                } else {
+                    inputReverso.removeAttribute('readonly');
+                    inputReverso.classList.remove('bg-secondary', 'bg-opacity-10');
+                }
+            }
+
+            // Ejecutar al cargar la vista para aplicar la regla inicial
+            actualizarEstadoReverso();
+
+            // Ejecutar cada vez que se cambie la opción del menú
+            selectCaras.addEventListener('change', actualizarEstadoReverso);
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <?php
+    // 4. Cargar el Pie de Página y los Scripts
+    require_once '../includes/footer.php';
+    ?>
+    
 
 </body>
 </html>
