@@ -12,12 +12,17 @@ require_once '../config/conexion.php';
 
 // Obtener datos para llenar los menús desplegables (Selects)
 try {
+    // Consulta para traer solo las tintas (excluyendo disolventes y waipe)
+    $sql_tintas = "SELECT id, nombre_insumo FROM inventario_insumos WHERE tipo = 'Tinta'";
+    $stmt_tintas = $conexion->query($sql_tintas);
+    $lista_tintas = $stmt_tintas->fetchAll();
     $clientes = $conexion->query("SELECT id, nombre_razon_social FROM clientes")->fetchAll();
     $sacos = $conexion->query("SELECT id, medida, color_material FROM inventario_sacos")->fetchAll();
     $cyreles = $conexion->query("SELECT id, nombre_diseno FROM cyreles")->fetchAll();
 } catch (PDOException $e) {
     die("Error al cargar los catálogos: " . $e->getMessage());
 }
+
 ?>
 
 <!DOCTYPE html>
@@ -96,27 +101,51 @@ try {
                         <label class="form-label fw-bold">Observaciones para el taller</label>
                         <textarea name="observaciones" class="form-control" rows="2" placeholder="Instrucciones especiales para los operarios..."></textarea>
                     </div>
-                    <!-- Sección de Configuración de Tintas -->
-                    <div class="card mb-4 shadow-sm">
-                        <div class="card-header bg-secondary text-white">
-                            <i class="bi bi-palette"></i> Configuración de Colores
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label for="cant_colores_frontales" class="form-label">Colores Frontales</label>
-                                    <input type="number" class="form-control" id="cant_colores_frontales" name="cant_colores_frontales" min="1" max="5" required placeholder="Ej: 3">
-                                    <div class="form-text">Máximo 5 colores por cara.</div>
+
+                <!-- Sección de Configuración de Tintas -->
+                <div class="card mb-4 shadow-sm">
+                    <div class="card-header bg-secondary text-white">
+                        <i class="bi bi-palette"></i> Configuración de Colores (Selección de Tintas)
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            
+                            <!-- Casillas Frente -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Tintas Frontales</label>
+                                <!-- Contenedor con scroll para no hacer la página eterna en móviles -->
+                                <div class="p-3 border rounded bg-light" style="max-height: 250px; overflow-y: auto;">
+                                    <?php foreach ($lista_tintas as $tinta): ?>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" name="tintas_frente[]" value="<?php echo $tinta['id']; ?>" id="frente_<?php echo $tinta['id']; ?>">
+                                            <label class="form-check-label w-100" for="frente_<?php echo $tinta['id']; ?>" style="cursor: pointer;">
+                                                <?php echo htmlspecialchars($tinta['nombre_insumo']); ?>
+                                            </label>
+                                        </div>
+                                    <?php endforeach; ?>
                                 </div>
-                                <div class="col-md-6 mb-3">
-                                    <label for="cant_colores_reverso" class="form-label">Colores Reverso</label>
-                                    <input type="number" class="form-control" id="cant_colores_reverso" name="cant_colores_reverso" min="0" max="5" value="0" required>
-                                    <div class="form-text">Dejar en 0 si es solo frontal.</div>
-                                </div>
+                                <div class="form-text">Marca hasta 5 colores.</div>
                             </div>
+                            
+                            <!-- Casillas Reverso -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Tintas Reverso</label>
+                                <div class="p-3 border rounded bg-light" id="contenedor_reverso" style="max-height: 250px; overflow-y: auto;">
+                                    <?php foreach ($lista_tintas as $tinta): ?>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input tinta-reverso-checkbox" type="checkbox" name="tintas_reverso[]" value="<?php echo $tinta['id']; ?>" id="reverso_<?php echo $tinta['id']; ?>">
+                                            <label class="form-check-label w-100" for="reverso_<?php echo $tinta['id']; ?>" style="cursor: pointer;">
+                                                <?php echo htmlspecialchars($tinta['nombre_insumo']); ?>
+                                            </label>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                                <div class="form-text">Selecciona solo si la impresión es Frente y Reverso.</div>
+                            </div>
+                            
                         </div>
                     </div>
-
+                </div>    
 
                     <!-- Campos Comerciales Ocultos (Para la futura venta del software) -->
                     <input type="hidden" name="precio_unitario" value="0.00">
@@ -135,23 +164,30 @@ try {
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const selectCaras = document.getElementById('caras_impresion_select');
-            const inputReverso = document.getElementById('cant_colores_reverso');
+            const checkboxesReverso = document.querySelectorAll('.tinta-reverso-checkbox');
+            const contenedorReverso = document.getElementById('contenedor_reverso');
 
             function actualizarEstadoReverso() {
                 if (selectCaras.value === 'Solo Frente') {
-                    inputReverso.value = 0; 
-                    inputReverso.setAttribute('readonly', true); 
-                    inputReverso.classList.add('bg-secondary', 'bg-opacity-10'); // Sombreado Bootstrap 5
+                    // Recorrer todas las casillas del reverso: desmarcar y bloquear
+                    checkboxesReverso.forEach(function(checkbox) {
+                        checkbox.checked = false;
+                        checkbox.disabled = true;
+                    });
+                    // Oscurecer el contenedor completo
+                    contenedorReverso.classList.add('bg-secondary', 'bg-opacity-10');
                 } else {
-                    inputReverso.removeAttribute('readonly');
-                    inputReverso.classList.remove('bg-secondary', 'bg-opacity-10');
+                    // Habilitar todas las casillas
+                    checkboxesReverso.forEach(function(checkbox) {
+                        checkbox.disabled = false;
+                    });
+                    // Quitar el sombreado
+                    contenedorReverso.classList.remove('bg-secondary', 'bg-opacity-10');
                 }
             }
 
-            // Ejecutar al cargar la vista para aplicar la regla inicial
+            // Ejecutar al inicio y cada vez que cambie la opción
             actualizarEstadoReverso();
-
-            // Ejecutar cada vez que se cambie la opción del menú
             selectCaras.addEventListener('change', actualizarEstadoReverso);
         });
     </script>

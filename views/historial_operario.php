@@ -10,15 +10,19 @@ if (!isset($_SESSION['usuario_id']) || $_SESSION['rol_id'] != 2) {
 require_once '../config/conexion.php';
 
 // Consulta para traer solo los trabajos terminados
+// Consulta actualizada contando los registros en orden_colores
+// Consulta actualizada: ahora trae la medida del saco
 $sql = "SELECT 
             ot.id,
             c.nombre_razon_social AS cliente,
+            s.medida,
             ot.fecha_creacion,
-            ot.cant_colores_frontales,
-            ot.cant_colores_reverso,
-            ot.cantidad_solicitada
+            ot.cantidad_solicitada,
+            (SELECT COUNT(*) FROM orden_colores WHERE orden_id = ot.id AND cara = 'Frente') AS cant_frente,
+            (SELECT COUNT(*) FROM orden_colores WHERE orden_id = ot.id AND cara = 'Reverso') AS cant_reverso
         FROM ordenes_trabajo ot
         INNER JOIN clientes c ON ot.cliente_id = c.id
+        INNER JOIN inventario_sacos s ON ot.saco_id = s.id
         WHERE ot.estado_pedido IN ('Impreso - Listo para Retiro', 'Entregado')
         ORDER BY ot.fecha_creacion DESC";
 
@@ -40,6 +44,7 @@ require_once '../includes/header.php';
                         <th># Orden</th>
                         <th>Fecha de Ingreso</th>
                         <th>Cliente</th>
+                        <th>Medida Saco</th>
                         <th>Colores (Frente / Reverso)</th>
                         <th>Cantidad</th>
                     </tr>
@@ -56,8 +61,11 @@ require_once '../includes/header.php';
                         </td>
                         <td><?php echo htmlspecialchars($fila['cliente']); ?></td>
                         <td>
-                            <span class="badge bg-primary">F: <?php echo $fila['cant_colores_frontales']; ?></span>
-                            <span class="badge bg-secondary">R: <?php echo $fila['cant_colores_reverso']; ?></span>
+                            <span class="badge bg-info text-dark"><?php echo htmlspecialchars($fila['medida']); ?></span>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary">F: <?php echo $fila['cant_frente']; ?></span>
+                            <span class="badge bg-secondary">R: <?php echo $fila['cant_reverso']; ?></span>
                         </td>
                         <td><?php echo number_format($fila['cantidad_solicitada']); ?></td>
                     </tr>
