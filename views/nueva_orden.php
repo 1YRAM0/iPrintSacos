@@ -9,6 +9,8 @@ if (!isset($_SESSION['usuario_id']) || $_SESSION['rol_id'] != 1) {
 }
 
 require_once '../config/conexion.php';
+// Incluir la cabecera dinámica
+require_once '../includes/header.php';
 
 // Obtener datos para llenar los menús desplegables (Selects)
 try {
@@ -39,9 +41,7 @@ try {
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
         <div class="container-fluid">
             <span class="navbar-brand"><i class="bi bi-file-earmark-plus"></i> Crear Orden de Trabajo</span>
-            <div class="d-flex">
-                <a href="dashboard_jefes.php" class="btn btn-outline-light btn-sm me-2">Volver al Panel</a>
-            </div>
+            
         </div>
     </nav>
 
