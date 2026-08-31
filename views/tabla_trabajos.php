@@ -8,6 +8,8 @@ if (!isset($_SESSION['usuario_id']) || $_SESSION['rol_id'] != 2) {
 }
 
 require_once '../config/conexion.php';
+// Incluir la cabecera dinámica
+require_once '../includes/header.php';
 
 try {
     // Consulta 1: Trabajos que hay que imprimir
